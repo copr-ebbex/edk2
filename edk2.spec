@@ -166,9 +166,14 @@ Patch0026: 0026-SecurityPkg-AuthVariableLib-verify-signature-count-f.patch
 Patch0027: 0027-ArmVirtPkg-QemuVirtMemInfoLib-Map-two-PL011-UARTs-in.patch
 Patch0028: 0028-ArmVirtPkg-PlatformPeiLib-Map-the-TPM-MMIO-region.patch
 # Keep ia32 alive: revert of upstream 1fb88ffe2847, maintained on the
-# `ia32` branch of a local edk2 fork (~/src/edk2), exported with
+# `ia32` branch of https://github.com/eb4x/edk2, exported with
 # `git format-patch`.
 Patch0029: 0029-Revert-OvmfPkg-Remove-OVMF-IA32.patch
+# Windows' 32-bit loader calls the EFI Memory Attribute Protocol with
+# paging disabled; return EFI_UNSUPPORTED instead of dead-looping on
+# ASSERT CpuPageTable.c(336).
+# https://github.com/eb4x/edk2/commit/e5425fb0b0
+Patch0030: 0030-UefiCpuPkg-CpuDxe-don-t-assert-in-memory-attribute-p.patch
 
 
 # needed by %prep
