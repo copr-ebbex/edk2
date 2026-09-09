@@ -151,9 +151,14 @@ Patch0016: 0016-OvmfPkg-PlatformDxe-proper-addr-masking.patch
 %endif
 Patch0017: 0017-NetworkPkg-UefiPxeBcDxe-Fix-ICMP-buffer-overflow-in-.patch
 # Keep ia32 alive: revert of upstream 1fb88ffe2847, maintained on the
-# `ia32` branch of a local edk2 fork (~/src/edk2), exported with
+# `ia32` branch of https://github.com/eb4x/edk2, exported with
 # `git format-patch`.
 Patch0018: 0018-Revert-OvmfPkg-Remove-OVMF-IA32.patch
+# Windows' 32-bit loader calls the EFI Memory Attribute Protocol with
+# paging disabled; return EFI_UNSUPPORTED instead of dead-looping on
+# ASSERT CpuPageTable.c(336).
+# https://github.com/eb4x/edk2/commit/e5425fb0b0
+Patch0019: 0019-UefiCpuPkg-CpuDxe-don-t-assert-in-memory-attribute-p.patch
 
 
 # needed by %prep
