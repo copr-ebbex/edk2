@@ -1,0 +1,88 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Erik Berg <fedora@slipsprogrammor.no>
+Date: Wed, 9 Sep 2026 21:26:28 +0200
+Subject: [PATCH] UefiCpuPkg/CpuDxe: Don't assert in memory attribute protocol
+ on non-PAE IA32
+
+CpuDxe installs the EFI Memory Attribute Protocol unconditionally, and
+EfiGetMemoryAttributes() walks the page tables assuming PAE-format
+entries. GetCurrentPagingContext() reads CR0/CR4 live on every call, so
+a caller running with paging disabled or with 32-bit non-PAE paging
+reaches GetPageTableEntry() and dies on
+ASSERT ((PagingContext->ContextData.Ia32.Attributes &
+PAGE_TABLE_LIB_PAGING_CONTEXT_IA32_X64_ATTRIBUTES_PAE) != 0).
+
+This is not theoretical: the 32-bit Windows boot manager (BOOTIA32.EFI)
+invokes GetMemoryAttributes() with paging disabled right after loading
+cdboot.efi, dead-looping OVMF IA32 on any Windows boot attempt, even
+when the firmware itself runs PAE paging (PcdCpuStackGuard=TRUE).
+
+Return EFI_UNSUPPORTED from EfiGetMemoryAttributes() when the live
+paging context cannot be walked, matching the existing non-PAE guard in
+ConvertMemoryPageAttributes(), and skip installing the protocol when
+the paging context at driver start cannot support it at all. Windows
+copes fine with an absent or unsupported protocol; it dead-loops on a
+present-but-asserting one.
+
+Verified with QEMU q35/KVM: unpatched OvmfPkgIa32 reproducibly asserts
+at CpuPageTable.c(336) when booting a Windows 10 x86 ISO; with this
+patch the same image boots to Windows Setup over IA32 UEFI.
+
+Signed-off-by: Erik Berg <fedora@slipsprogrammor.no>
+Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>
+---
+ UefiCpuPkg/CpuDxe/CpuPageTable.c | 31 ++++++++++++++++++++++++++++++-
+ 1 file changed, 30 insertions(+), 1 deletion(-)
+
+diff --git a/UefiCpuPkg/CpuDxe/CpuPageTable.c b/UefiCpuPkg/CpuDxe/CpuPageTable.c
+index 4171c247b8..0393610b9f 100644
+--- a/UefiCpuPkg/CpuDxe/CpuPageTable.c
++++ b/UefiCpuPkg/CpuDxe/CpuPageTable.c
+@@ -1667,6 +1667,17 @@ EfiGetMemoryAttributes (
+ 
+   GetCurrentPagingContext (&CurrentPagingContext);
+ 
++  //
++  // Page table walking below requires PAE format entries; without paging or
++  // with 32-bit non-PAE paging there is nothing this protocol can report.
++  //
++  if ((CurrentPagingContext.MachineType == IMAGE_FILE_MACHINE_I386) &&
++      (((CurrentPagingContext.ContextData.Ia32.Attributes & PAGE_TABLE_LIB_PAGING_CONTEXT_IA32_X64_ATTRIBUTES_PAE) == 0) ||
++       (CurrentPagingContext.ContextData.Ia32.PageTableBase == 0)))
++  {
++    return EFI_UNSUPPORTED;
++  }
++
+   do {
+     PageEntry = GetPageTableEntry (&CurrentPagingContext, BaseAddress, &PageAttr);
+     if ((PageEntry == NULL) || (PageAttr == PageNone)) {
+@@ -1730,7 +1741,25 @@ InstallEfiMemoryAttributeProtocol (
+   IN EFI_HANDLE  Handle
+   )
+ {
+-  EFI_STATUS  Status;
++  EFI_STATUS                     Status;
++  PAGE_TABLE_LIB_PAGING_CONTEXT  CurrentPagingContext;
++
++  GetCurrentPagingContext (&CurrentPagingContext);
++
++  //
++  // The protocol cannot manage page attributes when the CPU runs without
++  // paging or with 32-bit non-PAE paging (no NX support, 32-bit entries),
++  // so do not advertise it in those environments. Consumers such as the
++  // Windows boot manager treat a present-but-failing implementation as
++  // fatal, while coping fine with the protocol being absent.
++  //
++  if ((CurrentPagingContext.MachineType == IMAGE_FILE_MACHINE_I386) &&
++      (((CurrentPagingContext.ContextData.Ia32.Attributes & PAGE_TABLE_LIB_PAGING_CONTEXT_IA32_X64_ATTRIBUTES_PAE) == 0) ||
++       (CurrentPagingContext.ContextData.Ia32.PageTableBase == 0)))
++  {
++    DEBUG ((DEBUG_INFO, "%a: no PAE paging, skipping installation\n", __func__));
++    return;
++  }
+ 
+   Status = gBS->InstallMultipleProtocolInterfaces (
+                   &Handle,
+-- 
+2.56.1
+
