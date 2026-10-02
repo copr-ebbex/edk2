@@ -811,6 +811,17 @@ done
 # endif build_ovmf
 %endif
 
+%if %{defined fedora}
+%post shell-x64
+if test -d /boot/efi/EFI/BOOT; then
+    cp %{_datadir}/%{name}/ovmf/Shell.efi /boot/efi/shellx64.efi
+fi
+%postun shell-x64
+if test "$1" == "0" -a -d /boot/efi/EFI/BOOT; then
+    rm -f /boot/efi/shellx64.efi
+fi
+%endif
+
 %if %{build_aarch64}
 %files aarch64
 %common_files
@@ -846,6 +857,17 @@ done
 /etc/grub.d/31_uefi-shell
 %endif
 # endif build_aarch64
+%endif
+
+%if %{defined fedora}
+%post shell-aa64
+if test -d /boot/efi/EFI/BOOT; then
+    cp %{_datadir}/%{name}/aarch64/Shell.efi /boot/efi/shellaa64.efi
+fi
+%postun shell-aa64
+if test "$1" == "0" -a -d /boot/efi/EFI/BOOT; then
+    rm -f /boot/efi/shellaa64.efi
+fi
 %endif
 
 %files tools
