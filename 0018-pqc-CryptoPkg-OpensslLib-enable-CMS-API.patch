@@ -1,0 +1,24 @@
+From 0fa7a56c6646a7caccdb09eebd3ebd6bbb0d5591 Mon Sep 17 00:00:00 2001
+From: Gerd Hoffmann <kraxel@redhat.com>
+Date: Mon, 28 Sep 2026 15:56:54 +0200
+Subject: [PATCH 18/24] [pqc] CryptoPkg/OpensslLib: enable CMS API
+
+---
+ CryptoPkg/Library/OpensslLib/configure.py | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/CryptoPkg/Library/OpensslLib/configure.py b/CryptoPkg/Library/OpensslLib/configure.py
+index ef0cbec131ff..c562b0ee7f8b 100755
+--- a/CryptoPkg/Library/OpensslLib/configure.py
++++ b/CryptoPkg/Library/OpensslLib/configure.py
+@@ -28,7 +28,6 @@ def openssl_configure(openssldir, target, ec = True, lite = True):
+         'no-cast',
+         'no-chacha',
+         'no-cmp',
+-        'no-cms',
+         'no-ct',
+         'no-deprecated',
+         'no-des',
+-- 
+2.56.0
+

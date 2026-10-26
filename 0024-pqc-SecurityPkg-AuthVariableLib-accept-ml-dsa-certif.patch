@@ -1,0 +1,42 @@
+From 45e97e56c378586303d75708574ceeb58fa1dd74 Mon Sep 17 00:00:00 2001
+From: Gerd Hoffmann <kraxel@redhat.com>
+Date: Fri, 9 Oct 2026 08:01:50 +0200
+Subject: [PATCH 24/24] [pqc] SecurityPkg/AuthVariableLib: accept ml-dsa
+ certificates
+
+---
+ SecurityPkg/Library/AuthVariableLib/AuthService.c | 10 +++++++++-
+ 1 file changed, 9 insertions(+), 1 deletion(-)
+
+diff --git a/SecurityPkg/Library/AuthVariableLib/AuthService.c b/SecurityPkg/Library/AuthVariableLib/AuthService.c
+index 96e4b6d5df9e..2abdf5367e86 100644
+--- a/SecurityPkg/Library/AuthVariableLib/AuthService.c
++++ b/SecurityPkg/Library/AuthVariableLib/AuthService.c
+@@ -508,8 +508,10 @@ CheckCertificate (
+   )
+ {
+   VOID  *RsaContext;
++  VOID  *MlDsaContext;
+ 
+-  RsaContext = NULL;
++  RsaContext   = NULL;
++  MlDsaContext = NULL;
+ 
+   // sanity check
+   if (CertLen == 0) {
+@@ -522,6 +524,12 @@ CheckCertificate (
+     return EFI_SUCCESS;
+   }
+ 
++  // ml-dsa check
++  if (MlDsaGetPublicKeyFromX509 (CertData->SignatureData, CertLen, &MlDsaContext)) {
++    MlDsaFree (MlDsaContext);
++    return EFI_SUCCESS;
++  }
++
+   return EFI_INVALID_PARAMETER;
+ }
+ 
+-- 
+2.56.0
+
