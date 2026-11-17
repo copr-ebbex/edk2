@@ -1,7 +1,7 @@
-From 70c3257587c5999a6c6e55e42a4ddfbe0575061c Mon Sep 17 00:00:00 2001
+From 9addeeb7b74f1de1c75c9f55a353b1145ea7a381 Mon Sep 17 00:00:00 2001
 From: Gerd Hoffmann <kraxel@redhat.com>
 Date: Mon, 28 Sep 2026 16:12:24 +0200
-Subject: [PATCH 19/24] [pqc] CryptoPkg/OpensslLib: update generated files
+Subject: [PATCH 18/23] [pqc] CryptoPkg/OpensslLib: update generated files
 
 ---
  CryptoPkg/Library/OpensslLib/OpensslLib.inf   | 17 +++++++
@@ -149,7 +149,7 @@ index b89b0313bfd1..96c3cb6f970e 100644
    $(OPENSSL_PATH)/crypto/comp/c_zlib.c
    $(OPENSSL_PATH)/crypto/comp/c_zstd.c
 diff --git a/CryptoPkg/Library/OpensslLib/OpensslLibFull.inf b/CryptoPkg/Library/OpensslLib/OpensslLibFull.inf
-index 170b8695afef..b0770adaea9c 100644
+index e1c8b1c648b7..7d5d56cc41a0 100644
 --- a/CryptoPkg/Library/OpensslLib/OpensslLibFull.inf
 +++ b/CryptoPkg/Library/OpensslLib/OpensslLibFull.inf
 @@ -179,6 +179,23 @@ [Sources]
@@ -177,7 +177,7 @@ index 170b8695afef..b0770adaea9c 100644
    $(OPENSSL_PATH)/crypto/comp/c_zlib.c
    $(OPENSSL_PATH)/crypto/comp/c_zstd.c
 diff --git a/CryptoPkg/Library/OpensslLib/OpensslLibFullAccel.inf b/CryptoPkg/Library/OpensslLib/OpensslLibFullAccel.inf
-index 22b50203e3fc..75a026a36a50 100644
+index 14f1a37ce6c2..0e701dab439a 100644
 --- a/CryptoPkg/Library/OpensslLib/OpensslLibFullAccel.inf
 +++ b/CryptoPkg/Library/OpensslLib/OpensslLibFullAccel.inf
 @@ -196,6 +196,23 @@ [Sources.IA32]
@@ -204,7 +204,7 @@ index 22b50203e3fc..75a026a36a50 100644
    $(OPENSSL_PATH)/crypto/comp/c_brotli.c
    $(OPENSSL_PATH)/crypto/comp/c_zlib.c
    $(OPENSSL_PATH)/crypto/comp/c_zstd.c
-@@ -993,6 +1010,23 @@ [Sources.X64]
+@@ -1001,6 +1018,23 @@ [Sources.X64]
    $(OPENSSL_PATH)/crypto/camellia/cmll_misc.c
    $(OPENSSL_PATH)/crypto/camellia/cmll_ofb.c
    $(OPENSSL_PATH)/crypto/cmac/cmac.c
@@ -228,7 +228,7 @@ index 22b50203e3fc..75a026a36a50 100644
    $(OPENSSL_PATH)/crypto/comp/c_brotli.c
    $(OPENSSL_PATH)/crypto/comp/c_zlib.c
    $(OPENSSL_PATH)/crypto/comp/c_zstd.c
-@@ -1812,6 +1846,23 @@ [Sources.AARCH64]
+@@ -1828,6 +1862,23 @@ [Sources.AARCH64]
    $(OPENSSL_PATH)/crypto/camellia/cmll_misc.c
    $(OPENSSL_PATH)/crypto/camellia/cmll_ofb.c
    $(OPENSSL_PATH)/crypto/cmac/cmac.c
@@ -253,7 +253,7 @@ index 22b50203e3fc..75a026a36a50 100644
    $(OPENSSL_PATH)/crypto/comp/c_zlib.c
    $(OPENSSL_PATH)/crypto/comp/c_zstd.c
 diff --git a/CryptoPkg/Library/OpensslLib/OpensslLibFullAccelLite.inf b/CryptoPkg/Library/OpensslLib/OpensslLibFullAccelLite.inf
-index 88f60e1455e3..ba1c391c4647 100644
+index 03361e402c92..301ecf1ffba4 100644
 --- a/CryptoPkg/Library/OpensslLib/OpensslLibFullAccelLite.inf
 +++ b/CryptoPkg/Library/OpensslLib/OpensslLibFullAccelLite.inf
 @@ -196,6 +196,23 @@ [Sources.IA32]
@@ -280,7 +280,7 @@ index 88f60e1455e3..ba1c391c4647 100644
    $(OPENSSL_PATH)/crypto/comp/c_brotli.c
    $(OPENSSL_PATH)/crypto/comp/c_zlib.c
    $(OPENSSL_PATH)/crypto/comp/c_zstd.c
-@@ -922,6 +939,23 @@ [Sources.X64]
+@@ -930,6 +947,23 @@ [Sources.X64]
    $(OPENSSL_PATH)/crypto/buffer/buf_err.c
    $(OPENSSL_PATH)/crypto/buffer/buffer.c
    $(OPENSSL_PATH)/crypto/cmac/cmac.c
@@ -304,7 +304,7 @@ index 88f60e1455e3..ba1c391c4647 100644
    $(OPENSSL_PATH)/crypto/comp/c_brotli.c
    $(OPENSSL_PATH)/crypto/comp/c_zlib.c
    $(OPENSSL_PATH)/crypto/comp/c_zstd.c
-@@ -1668,6 +1702,23 @@ [Sources.AARCH64]
+@@ -1684,6 +1718,23 @@ [Sources.AARCH64]
    $(OPENSSL_PATH)/crypto/buffer/buf_err.c
    $(OPENSSL_PATH)/crypto/buffer/buffer.c
    $(OPENSSL_PATH)/crypto/cmac/cmac.c
@@ -329,7 +329,7 @@ index 88f60e1455e3..ba1c391c4647 100644
    $(OPENSSL_PATH)/crypto/comp/c_zlib.c
    $(OPENSSL_PATH)/crypto/comp/c_zstd.c
 diff --git a/CryptoPkg/Library/OpensslLib/OpensslLibFullLite.inf b/CryptoPkg/Library/OpensslLib/OpensslLibFullLite.inf
-index 5af2ae87d18b..69887d931f38 100644
+index a187cc8e2c6f..248ecbeb0829 100644
 --- a/CryptoPkg/Library/OpensslLib/OpensslLibFullLite.inf
 +++ b/CryptoPkg/Library/OpensslLib/OpensslLibFullLite.inf
 @@ -172,6 +172,23 @@ [Sources]
@@ -399,5 +399,5 @@ index b0abb2ece575..0db7d75ea10c 100644
  #  define OPENSSL_NO_CRMF
  # endif
 -- 
-2.56.0
+2.56.1
 

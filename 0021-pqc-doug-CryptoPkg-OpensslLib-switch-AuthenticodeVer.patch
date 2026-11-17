@@ -1,7 +1,7 @@
-From 61e49dcf9393e5a4217e4936425a69582719b359 Mon Sep 17 00:00:00 2001
+From c798c19b2ab7e245879a31599789092834c4a4a8 Mon Sep 17 00:00:00 2001
 From: Gerd Hoffmann <kraxel@redhat.com>
 Date: Mon, 28 Sep 2026 16:41:23 +0200
-Subject: [PATCH 22/24] [pqc/doug] CryptoPkg/OpensslLib: switch
+Subject: [PATCH 21/23] [pqc/doug] CryptoPkg/OpensslLib: switch
  AuthenticodeVerify to CMS API
 
 Pick up some code from Doug Flick's pqc branch for mu_crypto_release
@@ -395,5 +395,5 @@ index ff1e0598804e..b2e9b9228f05 100644
  
    return Status;
 -- 
-2.56.0
+2.56.1
 

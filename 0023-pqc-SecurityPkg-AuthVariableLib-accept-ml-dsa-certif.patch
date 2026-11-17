@@ -1,7 +1,7 @@
-From 45e97e56c378586303d75708574ceeb58fa1dd74 Mon Sep 17 00:00:00 2001
+From 3fa4043f84e1ddfa36c3580bcd96330dda332132 Mon Sep 17 00:00:00 2001
 From: Gerd Hoffmann <kraxel@redhat.com>
 Date: Fri, 9 Oct 2026 08:01:50 +0200
-Subject: [PATCH 24/24] [pqc] SecurityPkg/AuthVariableLib: accept ml-dsa
+Subject: [PATCH 23/23] [pqc] SecurityPkg/AuthVariableLib: accept ml-dsa
  certificates
 
 ---
@@ -9,7 +9,7 @@ Subject: [PATCH 24/24] [pqc] SecurityPkg/AuthVariableLib: accept ml-dsa
  1 file changed, 9 insertions(+), 1 deletion(-)
 
 diff --git a/SecurityPkg/Library/AuthVariableLib/AuthService.c b/SecurityPkg/Library/AuthVariableLib/AuthService.c
-index 96e4b6d5df9e..2abdf5367e86 100644
+index 2be4b1b87a62..ca5ea4f2fa30 100644
 --- a/SecurityPkg/Library/AuthVariableLib/AuthService.c
 +++ b/SecurityPkg/Library/AuthVariableLib/AuthService.c
 @@ -508,8 +508,10 @@ CheckCertificate (
@@ -38,5 +38,5 @@ index 96e4b6d5df9e..2abdf5367e86 100644
  }
  
 -- 
-2.56.0
+2.56.1
 
