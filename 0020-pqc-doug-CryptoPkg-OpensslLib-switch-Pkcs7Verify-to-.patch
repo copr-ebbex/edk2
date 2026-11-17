@@ -1,7 +1,7 @@
-From a4f583d70eed1354c3d6d448741383c8fe46e2a5 Mon Sep 17 00:00:00 2001
+From 5314ae8e1c9478f35ae6f3abb2787e81c6498a88 Mon Sep 17 00:00:00 2001
 From: Gerd Hoffmann <kraxel@redhat.com>
 Date: Mon, 28 Sep 2026 16:36:52 +0200
-Subject: [PATCH 21/24] [pqc/doug] CryptoPkg/OpensslLib: switch Pkcs7Verify to
+Subject: [PATCH 20/23] [pqc/doug] CryptoPkg/OpensslLib: switch Pkcs7Verify to
  CMS API
 
 Pick up some code from Doug Flick's pqc branch for mu_crypto_release
@@ -294,5 +294,5 @@ index 4e5a14e35210..0f2330792527 100644
    if (!Wrapped) {
      OPENSSL_free (SignedData);
 -- 
-2.56.0
+2.56.1
 
