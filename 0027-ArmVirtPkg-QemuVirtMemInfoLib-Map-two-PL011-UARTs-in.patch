@@ -1,0 +1,151 @@
+From 509bde07dac99cfc499c301e75e6a941cfab85f8 Mon Sep 17 00:00:00 2001
+From: Luigi Leonardi <leonardi@redhat.com>
+Date: Fri, 27 Nov 2026 12:29:55 +0100
+Subject: [PATCH 27/27] ArmVirtPkg/QemuVirtMemInfoLib: Map two PL011 UARTs in
+ PEI
+
+Commit 158c1b614b ("ArmVirtPkg: Refactor virtual memory mapping for
+qemu guest firmware") restricted the PEI memory map to the System
+Memory, the FV and the console UART selected by "/chosen".
+
+When QEMU's virt machine is launched with two -serial options, the DT
+describes two PL011 UARTs and DebugLib routes DEBUG output to the one
+that is not the console. That UART is not mapped, so the first DEBUG
+print after the MMU is enabled triggers an exception and the firmware
+hangs.
+
+Map at most the two PL011 UARTs reported by FdtSerialGetPorts(), so
+that both the console and the debug UART are accessible. Also bump
+MAX_VIRTUAL_MEMORY_MAP_DESCRIPTORS to account for the extra entry.
+
+Fixes: 158c1b614bb0 ("ArmVirtPkg: Refactor virtual memory mapping for qemu guest firmware")
+Signed-off-by: Luigi Leonardi <leonardi@redhat.com>
+(cherry picked from commit aec2441aff9ab3f35ebe09d85847df46a523d21f)
+---
+ .../QemuVirtMemInfoLib/QemuVirtMemInfoLib.c   | 82 ++++++-------------
+ 1 file changed, 24 insertions(+), 58 deletions(-)
+
+diff --git a/ArmVirtPkg/Library/QemuVirtMemInfoLib/QemuVirtMemInfoLib.c b/ArmVirtPkg/Library/QemuVirtMemInfoLib/QemuVirtMemInfoLib.c
+index 5b963ec42dd6..0c713e838531 100644
+--- a/ArmVirtPkg/Library/QemuVirtMemInfoLib/QemuVirtMemInfoLib.c
++++ b/ArmVirtPkg/Library/QemuVirtMemInfoLib/QemuVirtMemInfoLib.c
+@@ -20,7 +20,7 @@
+ #include <Library/FdtLib.h>
+ 
+ // Number of Virtual Memory Map Descriptors
+-#define MAX_VIRTUAL_MEMORY_MAP_DESCRIPTORS  (5)
++#define MAX_VIRTUAL_MEMORY_MAP_DESCRIPTORS  (6)
+ 
+ /** A macro to trace the memory map.
+ **/
+@@ -59,49 +59,6 @@ QemuVirtMemInfoLibConstructor (
+   return RETURN_SUCCESS;
+ }
+ 
+-/**
+-  Get the serial port base address to be used for the serial console output.
+-
+-  @param[in]  DeviceTreeBase        Base address of the Device Tree.
+-  @param[out] UartBase              Base address of the Uart.
+-
+-  @retval RETURN_INVALID_PARAMETER  Device Tree Base address is invalid.
+-  @retval RETURN_NOT_FOUND          No enabled console port has been found.
+-  @retval RETURN_SUCCESS            BaseAddress has been populated.
+-**/
+-STATIC
+-RETURN_STATUS
+-EFIAPI
+-GetUartBase (
+-  IN  VOID    *DeviceTreeBase,
+-  OUT UINT64  *UartBase
+-  )
+-{
+-  RETURN_STATUS     RetStatus;
+-  FDT_SERIAL_PORTS  Ports;
+-
+-  if (DeviceTreeBase == NULL) {
+-    return RETURN_INVALID_PARAMETER;
+-  }
+-
+-  RetStatus = FdtSerialGetPorts (DeviceTreeBase, "arm,pl011", &Ports);
+-  if (RETURN_ERROR (RetStatus)) {
+-    return RetStatus;
+-  }
+-
+-  //
+-  // Default to the first port found, but (if there are multiple ports) allow
+-  // the "/chosen" node to override it. Note that if FdtSerialGetConsolePort()
+-  // fails, it does not modify UartBase.
+-  //
+-  *UartBase = Ports.BaseAddress[0];
+-  if (Ports.NumberOfPorts > 1) {
+-    FdtSerialGetConsolePort (DeviceTreeBase, UartBase);
+-  }
+-
+-  return RETURN_SUCCESS;
+-}
+-
+ /**
+   Get the QEMU fw_cfg MMIO region from the device tree.
+ 
+@@ -198,7 +155,8 @@ ArmVirtGetMemoryMap (
+   VOID                          *DeviceTreeBase;
+   UINT64                        MappingBase;
+   UINT64                        MappingSize;
+-  UINT64                        UartBase;
++  UINTN                         PortIdx;
++  FDT_SERIAL_PORTS              Ports;
+   UINT64                        FwCfgBase;
+   UINT64                        FwCfgSize;
+ 
+@@ -223,8 +181,12 @@ ArmVirtGetMemoryMap (
+     return;
+   }
+ 
+-  RetStatus = GetUartBase (DeviceTreeBase, &UartBase);
+-  if (RETURN_ERROR (RetStatus) || (UartBase == 0)) {
++  //
++  // Map at most two PL011 UARTs, as reported by FdtSerialGetPorts(). When
++  // two are present, the console uses the one selected by "/chosen" and
++  // DebugLib uses the other one.
++  RetStatus = FdtSerialGetPorts (DeviceTreeBase, "arm,pl011", &Ports);
++  if (RETURN_ERROR (RetStatus)) {
+     ASSERT_RETURN_ERROR (RetStatus);
+     return;
+   }
+@@ -270,17 +232,21 @@ ArmVirtGetMemoryMap (
+   LOG_MEM_MAP ("FV Region");
+   Idx++;
+ 
+-  // Map the UART
+-  MappingBase = UartBase & ~(UINT64)EFI_PAGE_MASK;
+-  MappingSize = EFI_PAGES_TO_SIZE (
+-                  EFI_SIZE_TO_PAGES (UartBase - MappingBase + EFI_PAGE_SIZE)
+-                  );
+-  VirtualMemoryTable[Idx].PhysicalBase = (MappingBase | DevMapBit);
+-  VirtualMemoryTable[Idx].VirtualBase  = MappingBase;
+-  VirtualMemoryTable[Idx].Length       = MappingSize;
+-  VirtualMemoryTable[Idx].Attributes   = ARM_MEMORY_REGION_ATTRIBUTE_DEVICE;
+-  LOG_MEM_MAP ("Serial Port");
+-  Idx++;
++  // Map the UARTs
++  for (PortIdx = 0; PortIdx < Ports.NumberOfPorts; PortIdx++) {
++    MappingBase = Ports.BaseAddress[PortIdx] & ~(UINT64)EFI_PAGE_MASK;
++    MappingSize = EFI_PAGES_TO_SIZE (
++                    EFI_SIZE_TO_PAGES (
++                      Ports.BaseAddress[PortIdx] - MappingBase + EFI_PAGE_SIZE
++                      )
++                    );
++    VirtualMemoryTable[Idx].PhysicalBase = (MappingBase | DevMapBit);
++    VirtualMemoryTable[Idx].VirtualBase  = MappingBase;
++    VirtualMemoryTable[Idx].Length       = MappingSize;
++    VirtualMemoryTable[Idx].Attributes   = ARM_MEMORY_REGION_ATTRIBUTE_DEVICE;
++    LOG_MEM_MAP ("Serial Port");
++    Idx++;
++  }
+ 
+   // Map the fw_cfg MMIO region
+   MappingBase = FwCfgBase & ~(UINT64)EFI_PAGE_MASK;
+-- 
+2.56.1
+

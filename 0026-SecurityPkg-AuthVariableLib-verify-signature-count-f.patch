@@ -1,8 +1,8 @@
-From dadd0b0e72bcbb9c544381c75b73f8cc738f4b8a Mon Sep 17 00:00:00 2001
+From c7ff7e43780012c6bfaeb53dabcb16d1f99ffa35 Mon Sep 17 00:00:00 2001
 From: Gerd Hoffmann <kraxel@redhat.com>
 Date: Mon, 23 Nov 2026 08:14:45 +0100
-Subject: [PATCH 26/26] SecurityPkg/AuthVariableLib: verify the signature count
- for x509 certificates
+Subject: [PATCH 26/27] SecurityPkg/AuthVariableLib: verify signature count for
+ x509 certificates
 
 Add SigListCount variable to make the code a bit more readable.
 Verify SigListCount is one for x509 cerificates.
