@@ -154,6 +154,7 @@ Patch0024: 0024-SecurityPkg-AuthVariableLib-add-CheckSignatureListFo.patch
 Patch0025: 0025-SecurityPkg-AuthVariableLib-move-SigList-SignatureSi.patch
 Patch0026: 0026-SecurityPkg-AuthVariableLib-verify-signature-count-f.patch
 Patch0027: 0027-ArmVirtPkg-QemuVirtMemInfoLib-Map-two-PL011-UARTs-in.patch
+Patch0028: 0028-ArmVirtPkg-PlatformPeiLib-Map-the-TPM-MMIO-region.patch
 
 
 # needed by %prep
